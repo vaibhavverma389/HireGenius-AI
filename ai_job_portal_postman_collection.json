@@ -1,0 +1,344 @@
+{
+  "info": {
+    "name": "AI-Powered Job Portal & Recruitment Platform API",
+    "description": "Production API Collection for B.Tech CSE Final-Year Major Project covering Auth, Candidate, Recruiter, Admin, Google Gemini AI, and Real-Time Notifications.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api",
+      "type": "string"
+    },
+    {
+      "key": "candidateToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "recruiterToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "System Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Candidate",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alex Rivera\",\n  \"email\": \"candidate@example.com\",\n  \"password\": \"Candidate@123456\",\n  \"role\": \"candidate\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "Register Recruiter",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sarah Jenkins\",\n  \"email\": \"recruiter@techcorp.com\",\n  \"password\": \"Recruiter@123456\",\n  \"role\": \"recruiter\",\n  \"companyName\": \"TechCorp Innovations\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "Login Candidate",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"candidate@example.com\",\n  \"password\": \"Candidate@123456\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Login Recruiter",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"recruiter@techcorp.com\",\n  \"password\": \"Recruiter@123456\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Login Admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@jobportal.com\",\n  \"password\": \"Admin@123456\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Get Authenticated User Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{candidateToken}}" }],
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Candidate Module",
+      "item": [
+        {
+          "name": "Get Candidate Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{candidateToken}}" }],
+            "url": { "raw": "{{baseUrl}}/candidate/profile", "host": ["{{baseUrl}}"], "path": ["candidate", "profile"] }
+          }
+        },
+        {
+          "name": "Update Candidate Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{candidateToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"headline\": \"Senior Full-Stack MERN Developer\",\n  \"skills\": [\"React.js\", \"Node.js\", \"MongoDB\", \"TypeScript\", \"Tailwind CSS\"],\n  \"location\": { \"city\": \"Bengaluru\", \"isRemotePreferred\": true }\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/candidate/profile", "host": ["{{baseUrl}}"], "path": ["candidate", "profile"] }
+          }
+        },
+        {
+          "name": "Get Applications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{candidateToken}}" }],
+            "url": { "raw": "{{baseUrl}}/candidate/applications", "host": ["{{baseUrl}}"], "path": ["candidate", "applications"] }
+          }
+        },
+        {
+          "name": "Get Bookmarks",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{candidateToken}}" }],
+            "url": { "raw": "{{baseUrl}}/candidate/bookmarks", "host": ["{{baseUrl}}"], "path": ["candidate", "bookmarks"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jobs & Public Search",
+      "item": [
+        {
+          "name": "Search Published Jobs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/jobs?keyword=Developer&location=Bengaluru&sort=latest",
+              "host": ["{{baseUrl}}"],
+              "path": ["jobs"],
+              "query": [
+                { "key": "keyword", "value": "Developer" },
+                { "key": "location", "value": "Bengaluru" },
+                { "key": "sort", "value": "latest" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Apply for Job",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{candidateToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"coverLetter\": \"I am thrilled to apply for this engineering opening.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/jobs/JOB_ID_HERE/apply", "host": ["{{baseUrl}}"], "path": ["jobs", "JOB_ID_HERE", "apply"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recruiter Module",
+      "item": [
+        {
+          "name": "Get Company Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{recruiterToken}}" }],
+            "url": { "raw": "{{baseUrl}}/recruiter/company", "host": ["{{baseUrl}}"], "path": ["recruiter", "company"] }
+          }
+        },
+        {
+          "name": "Create Job Opening",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{recruiterToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Cloud DevOps & Kubernetes Specialist\",\n  \"description\": \"Lead container orchestrations and infrastructure as code.\",\n  \"requiredSkills\": [\"Docker\", \"Kubernetes\", \"AWS\", \"Terraform\"],\n  \"salaryMin\": 1200000,\n  \"salaryMax\": 1800000,\n  \"employmentType\": \"Full-Time\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/recruiter/jobs", "host": ["{{baseUrl}}"], "path": ["recruiter", "jobs"] }
+          }
+        },
+        {
+          "name": "Get Recruiter Applicants",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{recruiterToken}}" }],
+            "url": { "raw": "{{baseUrl}}/recruiter/applicants", "host": ["{{baseUrl}}"], "path": ["recruiter", "applicants"] }
+          }
+        },
+        {
+          "name": "Get Hiring Funnel Analytics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{recruiterToken}}" }],
+            "url": { "raw": "{{baseUrl}}/recruiter/analytics", "host": ["{{baseUrl}}"], "path": ["recruiter", "analytics"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Google Gemini AI Features",
+      "item": [
+        {
+          "name": "Analyze Resume with Gemini",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{candidateToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": { "raw": "{{baseUrl}}/ai/resume/analyze", "host": ["{{baseUrl}}"], "path": ["ai", "resume", "analyze"] }
+          }
+        },
+        {
+          "name": "Check ATS Compatibility",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{candidateToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetJobTitle\": \"Senior React Engineer\",\n  \"jobDescription\": \"Looking for React, Redux, Node.js, and TypeScript specialist with responsive design experience.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/ai/ats/check", "host": ["{{baseUrl}}"], "path": ["ai", "ats", "check"] }
+          }
+        },
+        {
+          "name": "Get Explainable Recommendations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{candidateToken}}" }],
+            "url": { "raw": "{{baseUrl}}/ai/recommendations", "host": ["{{baseUrl}}"], "path": ["ai", "recommendations"] }
+          }
+        },
+        {
+          "name": "Start AI Mock Interview",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{candidateToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"domainType\": \"Technical\",\n  \"topic\": \"React\",\n  \"difficulty\": \"Intermediate\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/ai/mock-interview/start", "host": ["{{baseUrl}}"], "path": ["ai", "mock-interview", "start"] }
+          }
+        },
+        {
+          "name": "AI Career Guidance Chatbot",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{candidateToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What are the top 3 concepts I must master to become a Senior Frontend Architect?\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/ai/career-chat", "host": ["{{baseUrl}}"], "path": ["ai", "career-chat"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Module",
+      "item": [
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/admin/users", "host": ["{{baseUrl}}"], "path": ["admin", "users"] }
+          }
+        },
+        {
+          "name": "Verify Company KYC",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"Verified\"\n}" },
+            "url": { "raw": "{{baseUrl}}/admin/companies/COMPANY_ID_HERE/verify", "host": ["{{baseUrl}}"], "path": ["admin", "companies", "COMPANY_ID_HERE", "verify"] }
+          }
+        },
+        {
+          "name": "Get Audit Logs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/admin/audit-logs", "host": ["{{baseUrl}}"], "path": ["admin", "audit-logs"] }
+          }
+        }
+      ]
+    }
+  ]
+}
