@@ -1,0 +1,21 @@
+{
+  "name": "ai-job-portal-root",
+  "version": "1.0.0",
+  "description": "AI-Powered Job Portal and Intelligent Recruitment Platform",
+  "private": true,
+  "scripts": {
+    "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install",
+    "backend": "cd backend && npm run dev",
+    "frontend": "cd frontend && npm run dev"
+  },
+  "keywords": [
+    "job-portal",
+    "gemini-ai",
+    "recruitment",
+    "react",
+    "nodejs",
+    "mongodb"
+  ],
+  "author": "B.Tech CSE Major Project",
+  "license": "MIT"
+}
