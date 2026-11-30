@@ -3,20 +3,11 @@ import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
   Briefcase,
-  FileText,
-  Bookmark,
   Sparkles,
-  Bot,
-  MessageSquare,
   Building,
   Users,
-  CheckCircle,
-  AlertTriangle,
-  BarChart3,
-  Calendar,
   FileCheck,
-  ShieldAlert,
-  ClipboardList,
+  FileText,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -30,9 +21,6 @@ export const Sidebar = () => {
     { to: '/candidate/applications', label: 'My Applications', icon: FileCheck },
     { to: '/ai/resume-analyzer', label: 'AI Resume Score', icon: Sparkles, highlight: true },
     { to: '/ai/ats-checker', label: 'ATS Job Matcher', icon: FileText, highlight: true },
-    { to: '/ai/mock-interview', label: 'AI Mock Interview', icon: Bot, highlight: true },
-    { to: '/ai/career-assistant', label: 'AI Career Coach', icon: MessageSquare, highlight: true },
-    { to: '/candidate/bookmarks', label: 'Saved Jobs', icon: Bookmark },
     { to: '/candidate/profile', label: 'Profile & Resume', icon: Users },
   ];
 
@@ -41,26 +29,10 @@ export const Sidebar = () => {
     { to: '/recruiter/jobs', label: 'Manage Jobs', icon: Briefcase },
     { to: '/recruiter/jobs/create', label: 'Post New Job', icon: Sparkles, highlight: true },
     { to: '/recruiter/applicants', label: 'Applicant Pipeline', icon: Users },
-    { to: '/recruiter/interviews', label: 'Interviews', icon: Calendar },
     { to: '/recruiter/company', label: 'Company Profile', icon: Building },
-    { to: '/recruiter/analytics', label: 'Hiring Analytics', icon: BarChart3 },
   ];
 
-  const adminLinks = [
-    { to: '/dashboard/admin', label: 'Admin Console', icon: LayoutDashboard },
-    { to: '/admin/users', label: 'Manage Users', icon: Users },
-    { to: '/admin/companies', label: 'Company KYC & Approval', icon: CheckCircle },
-    { to: '/admin/fraud-reports', label: 'Job Fraud Moderation', icon: ShieldAlert, highlight: true },
-    { to: '/admin/analytics', label: 'Platform Metrics', icon: BarChart3 },
-    { to: '/admin/audit-logs', label: 'Audit Logs', icon: ClipboardList },
-  ];
-
-  const links =
-    role === 'admin'
-      ? adminLinks
-      : role === 'recruiter'
-      ? recruiterLinks
-      : candidateLinks;
+  const links = role === 'recruiter' ? recruiterLinks : candidateLinks;
 
   return (
     <aside className="w-64 flex-shrink-0 hidden md:block border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 min-h-[calc(100vh-4rem)]">
@@ -98,8 +70,8 @@ export const Sidebar = () => {
             <Sparkles className="w-3.5 h-3.5 text-primary-600" />
             Gemini AI Ready
           </div>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-            Resume health scoring, ATS simulation, and smart fraud alerts are live.
+          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            AI-driven resume parsing and intelligent ATS matching enabled.
           </p>
         </div>
       </div>

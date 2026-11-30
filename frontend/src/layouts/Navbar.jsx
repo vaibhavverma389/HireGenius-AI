@@ -32,7 +32,6 @@ export const Navbar = () => {
 
   const getDashboardLink = () => {
     if (!user) return '/login';
-    if (user.role === 'admin') return '/dashboard/admin';
     if (user.role === 'recruiter') return '/dashboard/recruiter';
     return '/dashboard/candidate';
   };
