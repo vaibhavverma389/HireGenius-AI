@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Sparkles,
   FileText,
@@ -9,6 +9,7 @@ import {
   RefreshCw,
   HelpCircle,
   Award,
+  Upload,
 } from 'lucide-react';
 import { aiService } from '../../services/aiService';
 import { candidateService } from '../../services/candidateService';
@@ -23,6 +24,9 @@ export const ResumeAnalyzerPage = () => {
   const [selectedResumeId, setSelectedResumeId] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [statusMessage, setStatusMessage] = useState(null);
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     const init = async () => {
@@ -51,15 +55,58 @@ export const ResumeAnalyzerPage = () => {
     init();
   }, []);
 
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleResumeUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploading(true);
+    setStatusMessage(null);
+    try {
+      const res = await candidateService.uploadResume(file);
+      if (res.success && res.data) {
+        const uploaded = res.data;
+        setResumes((prev) => [uploaded, ...prev.filter((r) => r._id !== uploaded._id)]);
+        setSelectedResumeId(uploaded._id);
+        setStatusMessage({ type: 'success', text: `Uploaded "${uploaded.title}" successfully. Ready to analyze!` });
+      }
+    } catch (err) {
+      setStatusMessage({
+        type: 'error',
+        text: err.response?.data?.message || 'Failed to upload resume file.',
+      });
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
   const handleRunAnalysis = async () => {
+    if (resumes.length === 0) {
+      setStatusMessage({
+        type: 'error',
+        text: 'Please upload a resume (PDF or DOCX) first before running AI analysis.',
+      });
+      return;
+    }
+
     setIsAnalyzing(true);
+    setStatusMessage(null);
     try {
       const res = await aiService.analyzeResume(selectedResumeId || undefined);
       if (res.success && res.data?.report) {
         setReport(res.data.report);
       }
     } catch (err) {
-      alert(err.response?.data?.message || 'Error running resume analysis.');
+      setStatusMessage({
+        type: 'error',
+        text: err.response?.data?.message || 'Error running resume analysis.',
+      });
     } finally {
       setIsAnalyzing(false);
     }
@@ -93,6 +140,14 @@ export const ResumeAnalyzerPage = () => {
 
   return (
     <div className="space-y-8 pb-12">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".pdf,.doc,.docx"
+        onChange={handleResumeUpload}
+        className="hidden"
+      />
+
       {/* Top Banner & Trigger */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-gradient-to-r from-primary-600 via-indigo-600 to-purple-700 text-white rounded-2xl p-6 shadow-md">
         <div className="space-y-1">
@@ -107,12 +162,12 @@ export const ResumeAnalyzerPage = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-3 w-full sm:w-auto">
-          {resumes.length > 1 && (
+        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+          {resumes.length > 0 && (
             <select
               value={selectedResumeId}
               onChange={(e) => setSelectedResumeId(e.target.value)}
-              className="text-xs rounded-xl bg-white/10 text-white border border-white/20 p-2 font-medium"
+              className="text-xs rounded-xl bg-white/10 text-white border border-white/20 p-2 font-medium max-w-[200px]"
             >
               {resumes.map((r) => (
                 <option key={r._id} value={r._id} className="text-slate-900">
@@ -125,6 +180,16 @@ export const ResumeAnalyzerPage = () => {
           <Button
             variant="secondary"
             size="md"
+            isLoading={isUploading}
+            onClick={handleUploadClick}
+            icon={Upload}
+          >
+            {resumes.length > 0 ? 'Upload New' : 'Upload Resume'}
+          </Button>
+
+          <Button
+            variant="secondary"
+            size="md"
             isLoading={isAnalyzing}
             onClick={handleRunAnalysis}
             icon={Sparkles}
@@ -133,6 +198,23 @@ export const ResumeAnalyzerPage = () => {
           </Button>
         </div>
       </div>
+
+      {statusMessage && (
+        <div
+          className={`p-3.5 rounded-xl text-xs flex items-center gap-2 border ${
+            statusMessage.type === 'success'
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
+              : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800'
+          }`}
+        >
+          {statusMessage.type === 'success' ? (
+            <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+          ) : (
+            <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+          )}
+          <span>{statusMessage.text}</span>
+        </div>
+      )}
 
       {report ? (
         <div className="space-y-8">
@@ -300,17 +382,41 @@ export const ResumeAnalyzerPage = () => {
           )}
         </div>
       ) : (
-        <Card className="p-12 text-center space-y-4">
+        <Card className="p-10 text-center space-y-5">
           <Sparkles className="w-12 h-12 text-primary-500 mx-auto" />
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            Ready to Evaluate Your Resume?
-          </h2>
-          <p className="text-xs text-slate-500 max-w-md mx-auto">
-            Click the button above to run an instant Google Gemini diagnostic across your active resume file.
-          </p>
-          <Button variant="primary" size="md" onClick={handleRunAnalysis} isLoading={isAnalyzing}>
-            Run AI Resume Diagnostic
-          </Button>
+          <div className="space-y-2">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              {resumes.length > 0 ? 'Ready to Evaluate Your Resume?' : 'Upload Your Resume to Get Started'}
+            </h2>
+            <p className="text-xs text-slate-500 max-w-md mx-auto">
+              {resumes.length > 0
+                ? `Active resume: "${resumes.find((r) => r._id === selectedResumeId)?.title || resumes[0]?.title}". Click below to run an instant Google Gemini diagnostic or upload a new file.`
+                : 'Upload your resume (PDF or DOCX, max 10MB) and run an instant Google Gemini diagnostic.'}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Button
+              variant={resumes.length > 0 ? 'outline' : 'primary'}
+              size="md"
+              onClick={handleUploadClick}
+              isLoading={isUploading}
+              icon={Upload}
+            >
+              {resumes.length > 0 ? 'Upload Another Resume' : 'Upload Resume (PDF/DOCX)'}
+            </Button>
+            {resumes.length > 0 && (
+              <Button
+                variant="primary"
+                size="md"
+                onClick={handleRunAnalysis}
+                isLoading={isAnalyzing}
+                icon={Sparkles}
+              >
+                Run AI Resume Diagnostic
+              </Button>
+            )}
+          </div>
         </Card>
       )}
     </div>
