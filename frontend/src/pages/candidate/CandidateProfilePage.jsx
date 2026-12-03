@@ -660,7 +660,7 @@ export const CandidateProfilePage = () => {
                 isLoading={isUploadingResume}
                 icon={Upload}
                 type="button"
-                onClick={(e) => e.target.parentElement.click()}
+                onClick={(e) => e.currentTarget.closest('label')?.querySelector('input')?.click()}
               >
                 Select File & Upload
               </Button>
