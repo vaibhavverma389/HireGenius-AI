@@ -90,7 +90,7 @@ export const LoginPage = () => {
             </span>
             <Badge variant="primary">Evaluation</Badge>
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             <Button
               variant="outline"
               size="sm"
@@ -106,14 +106,6 @@ export const LoginPage = () => {
               className="text-[11px] py-1"
             >
               Recruiter
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleDemoLogin('admin@jobportal.com', 'Admin@123456')}
-              className="text-[11px] py-1"
-            >
-              Admin
             </Button>
           </div>
         </Card>
