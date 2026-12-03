@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   FileCheck,
@@ -10,6 +10,8 @@ import {
   TrendingUp,
   Tag,
   Info,
+  Upload,
+  FileText,
 } from 'lucide-react';
 import { aiService } from '../../services/aiService';
 import { candidateService } from '../../services/candidateService';
@@ -26,12 +28,52 @@ export const ATSCheckerPage = () => {
 
   const [targetJobTitle, setTargetJobTitle] = useState(initialJobTitle);
   const [jobDescription, setJobDescription] = useState(initialJobDesc);
+  const [resumes, setResumes] = useState([]);
+  const [selectedResumeId, setSelectedResumeId] = useState('');
+  const [isUploading, setIsUploading] = useState(false);
   const [report, setReport] = useState(null);
   const [isChecking, setIsChecking] = useState(false);
   const [error, setError] = useState('');
+  const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    candidateService
+      .getResumes()
+      .then((res) => {
+        if (res.success && res.data?.length > 0) {
+          setResumes(res.data);
+          setSelectedResumeId(res.data[0]._id);
+        }
+      })
+      .catch(() => { });
+  }, []);
+
+  const handleResumeUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploading(true);
+    setError('');
+    try {
+      const res = await candidateService.uploadResume(file);
+      if (res.success && res.data) {
+        const uploaded = res.data;
+        setResumes((prev) => [uploaded, ...prev.filter((r) => r._id !== uploaded._id)]);
+        setSelectedResumeId(uploaded._id);
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to upload resume.');
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
 
   const handleCheckATS = async (e) => {
     e.preventDefault();
+    if (resumes.length === 0) {
+      setError('Please upload a resume (PDF or DOCX) first before running ATS check.');
+      return;
+    }
     if (!targetJobTitle.trim() || !jobDescription.trim()) {
       setError('Please provide both the target job title and job description.');
       return;
@@ -44,6 +86,7 @@ export const ATSCheckerPage = () => {
       const res = await aiService.checkATS({
         targetJobTitle,
         jobDescription,
+        resumeId: selectedResumeId || undefined,
       });
 
       if (res.success && res.data) {
@@ -71,6 +114,48 @@ export const ATSCheckerPage = () => {
 
       {/* Input Form */}
       <Card className="p-6 space-y-4">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".pdf,.doc,.docx"
+          onChange={handleResumeUpload}
+          className="hidden"
+        />
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+          <div className="flex items-center gap-2.5 text-xs">
+            <FileText className="w-4 h-4 text-primary-600 flex-shrink-0" />
+            {resumes.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-semibold text-slate-700 dark:text-slate-300">Active Resume:</span>
+                <select
+                  value={selectedResumeId}
+                  onChange={(e) => setSelectedResumeId(e.target.value)}
+                  className="text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 font-medium text-slate-800 dark:text-slate-100"
+                >
+                  {resumes.map((r) => (
+                    <option key={r._id} value={r._id}>
+                      {r.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : (
+              <span className="text-slate-500">No resume uploaded yet. Upload PDF/DOCX to run ATS match.</span>
+            )}
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            isLoading={isUploading}
+            icon={Upload}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {resumes.length > 0 ? 'Upload New' : 'Upload Resume'}
+          </Button>
+        </div>
+
         <form onSubmit={handleCheckATS} className="space-y-4">
           <Input
             label="Target Job Position Title"
